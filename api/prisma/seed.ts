@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 const genres = ['Fiction', 'Science Fiction', 'History', 'Technology'];
@@ -53,3 +54,14 @@ async function main() {
 main()
   .catch((e) => { console.error(e); process.exit(1); })
   .finally(() => prisma.$disconnect());
+
+await prisma.user.upsert({
+  where: { email: 'librarian@library.com' },
+  update: {},
+  create: {
+    name: 'Head Librarian',
+    email: 'librarian@library.com',
+    password: await bcrypt.hash('librarian123', 10),
+    role: 'LIBRARIAN',
+  },
+});  
