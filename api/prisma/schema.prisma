@@ -1,68 +1,28 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
-generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
-}
-
-datasource db {
-  provider = "postgresql"
-  url = env("DATABASE_URL")
-}
-
-//Defines the types of users allowed in the system
-enum  Role{
+enum Role {
   PATRON
   LIBRARIAN
 }
 
-//stores library users
 model User {
-  id        Int       @id @default(autoincrement())
-  email     String    @unique
-  name      String 
-  role      Role      @default(PATRON)
-  createdAt DateTime  @default(now())
-  reviews   Review[]  
+  id       Int    @id @default(autoincrement())
+  name     String
+  email    String @unique
+  password String
+  role     Role   @default(PATRON)
 }
 
-//stores book categories
-model Genre{
-  id    Int     @id @default(autoincrement())
-  name  String  @unique
+model Genre {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
   books Book[]
 }
 
-//stores books in the library
-
 model Book {
- id            Int      @id @default(autoincrement())
-  title         String
-  author        String
-  isbn          String   @unique
-  publishedYear Int
-  copiesTotal   Int      @default(1)
-  genreId       Int
-  genre         Genre    @relation(fields: [genreId], references: [id])
-  createdAt     DateTime @default(now())
-  reviews       Review[] // stretch
-
-  @@index([genreId])
+  id          Int    @id @default(autoincrement())
+  title       String
+  author      String
+  isbn        String @unique
+  totalCopies Int
+  genreId     Int
+  genre       Genre  @relation(fields: [genreId], references: [id])
 }
-
-// Stretch
-model Review {
-  id      Int     @id @default(autoincrement())
-  rating  Int
-  comment String?
-  bookId  Int
-  userId  Int
-  book    Book    @relation(fields: [bookId], references: [id], onDelete: Cascade)
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([bookId, userId]) // one review per user per book
-}
-
