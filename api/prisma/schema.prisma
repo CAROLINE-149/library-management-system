@@ -35,3 +35,50 @@ model Book {
   genreId     Int
   genre       Genre  @relation(fields: [genreId], references: [id])
 }
+
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RETURNED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model BorrowRequest {
+  id          Int          @id @default(autoincrement())
+  userId      Int
+  user        User         @relation(fields: [userId], references: [id])
+  bookId      Int
+  book        Book         @relation(fields: [bookId], references: [id])
+  status      BorrowStatus @default(PENDING)
+  requestedAt DateTime     @default(now())
+  dueDate     DateTime?
+  returnedAt  DateTime?
+  fineAmount  Float        @default(0)
+}
+
+model Space {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  capacity Int
+  bookings Booking[]
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  user      User          @relation(fields: [userId], references: [id])
+  spaceId   Int
+  space     Space         @relation(fields: [spaceId], references: [id])
+  startTime DateTime
+  endTime   DateTime
+  status    BookingStatus @default(CONFIRMED)
+  createdAt DateTime      @default(now())
+
+  @@index([spaceId, startTime, endTime])
+}
+

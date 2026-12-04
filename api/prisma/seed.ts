@@ -65,3 +65,12 @@ await prisma.user.upsert({
     role: 'LIBRARIAN',
   },
 });  
+
+for (const s of [
+  { name: 'Study Room 1', capacity: 4 },
+  { name: 'Study Room 2', capacity: 6 },
+  { name: 'Computer Lab', capacity: 20 },
+  { name: 'Meeting Room', capacity: 10 },
+]) {
+  await prisma.space.upsert({ where: { name: s.name }, update: {}, create: s });
+}
