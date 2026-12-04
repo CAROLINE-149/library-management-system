@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useReadingList } from "../context/ReadingListContext";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -8,6 +9,7 @@ export default function BookDetail() {
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { addBook, removeBook, hasBook } = useReadingList();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -16,7 +18,7 @@ export default function BookDetail() {
 
     fetch(`${API}/books/${id}`, { signal: controller.signal })
       .then((res) => {
-        if (res.status === 404) throw new Error('This book does not exist.');
+        if (res.status === 404) throw new Error("This book does not exist.");
         if (!res.ok) throw new Error(`Server responded with ${res.status}`);
         return res.json();
       })
@@ -25,7 +27,7 @@ export default function BookDetail() {
         setLoading(false);
       })
       .catch((err) => {
-        if (err.name === 'AbortError') return;
+        if (err.name === "AbortError") return;
         setError(err.message);
         setLoading(false);
       });
@@ -45,10 +47,20 @@ export default function BookDetail() {
           <h1>{book.title}</h1>
           <p className="author">by {book.author}</p>
           <dl>
-            <dt>Genre</dt><dd>{book.genre?.name ?? 'Unknown'}</dd>
-            <dt>ISBN</dt><dd>{book.isbn}</dd>
-            <dt>Copies</dt><dd>{book.totalCopies}</dd>
+            <dt>Genre</dt>
+            <dd>{book.genre?.name ?? "Unknown"}</dd>
+            <dt>ISBN</dt>
+            <dd>{book.isbn}</dd>
+            <dt>Copies</dt>
+            <dd>{book.totalCopies}</dd>
           </dl>
+          {hasBook(book.id) ? (
+            <button onClick={() => removeBook(book.id)}>
+              Remove from reading list
+            </button>
+          ) : (
+            <button onClick={() => addBook(book)}>Add to reading list</button>
+          )}
         </article>
       )}
     </main>
